@@ -1,0 +1,76 @@
+name: Exion Production
+
+# Promotes an already-verified staging image to production without rebuilding.
+# Requires both sha-<full-sha> and verified-<full-sha> to exist in GHCR and
+# resolve to the exact same digest.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Full 40-character verified commit SHA to promote"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: exion-production
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/exion-labs/exion-pms
+
+jobs:
+  check:
+    name: Verify promoted image digest
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.verify.outputs.digest }}
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Require sha-<sha> and verified-<sha> to match
+        id: verify
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Invalid commit SHA: $SHA"; exit 1; }
+
+          SHA_DIGEST=$(docker buildx imagetools inspect "${IMAGE}:sha-${SHA}" --format '{{json .Manifest.Digest}}' | tr -d '"')
+          VERIFIED_DIGEST=$(docker buildx imagetools inspect "${IMAGE}:verified-${SHA}" --format '{{json .Manifest.Digest}}' | tr -d '"')
+
+          echo "sha-${SHA}      -> ${SHA_DIGEST}"
+          echo "verified-${SHA} -> ${VERIFIED_DIGEST}"
+
+          [[ "$SHA_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::Missing or invalid digest for sha-${SHA}"; exit 1; }
+          [[ "$VERIFIED_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::Missing or invalid digest for verified-${SHA}"; exit 1; }
+
+          if [ "$SHA_DIGEST" != "$VERIFIED_DIGEST" ]; then
+            echo "::error::Digest mismatch between sha-${SHA} and verified-${SHA}."
+            exit 1
+          fi
+
+          echo "digest=${SHA_DIGEST}" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy production
+    needs: check
+    if: vars.PRODUCTION_ENABLED == 'true'
+    uses: ./.github/workflows/exion-deploy.yml
+    secrets: inherit
+    with:
+      environment: production
+      sha: ${{ inputs.sha }}
+      digest: ${{ needs.check.outputs.digest }}

@@ -31,7 +31,7 @@ export default defineConfig(({ command }) => ({
     proxy: {
       "/api": {
         target: process.env.KAMRA_API_TARGET || "http://localhost:8000",
-        headers: { Host: "kamra.localhost" },
+        headers: { Host: process.env.KAMRA_SITE_HOST || "kamra.localhost" },
       },
     },
   },

@@ -1,0 +1,131 @@
+name: Exion Deploy (Reusable)
+
+# The only workflow that contains deployment steps. Both staging and
+# production call this file with the same inputs, so every production
+# deployment repeats steps that already passed on staging.
+#
+# There must be no condition in this workflow testing for staging or production.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "GitHub Environment name (staging or production)"
+        required: true
+        type: string
+      sha:
+        description: "Full 40-character commit SHA"
+        required: true
+        type: string
+      digest:
+        description: "Approved image digest (sha256:...)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exion-deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 25
+    steps:
+      - name: Validate inputs and environment config
+        env:
+          SHA: ${{ inputs.sha }}
+          DIGEST: ${{ inputs.digest }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+          SITE_HOST: ${{ vars.SITE_HOST }}
+          TS_TAG: ${{ vars.TS_TAG }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Invalid commit SHA: $SHA"; exit 1; }
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::Invalid image digest: $DIGEST"; exit 1; }
+          for v in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            [ -n "${!v}" ] || { echo "::error::Missing required Environment secret: $v"; exit 1; }
+          done
+          for v in PUBLIC_URL SITE_HOST TS_TAG; do
+            [ -n "${!v}" ] || { echo "::error::Missing required Environment variable: $v"; exit 1; }
+          done
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: ${{ vars.TS_TAG }}
+
+      - name: Deploy approved image over SSH
+        env:
+          SHA: ${{ inputs.sha }}
+          DIGEST: ${{ inputs.digest }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            ServerAliveInterval 30
+            ServerAliveCountMax 40
+            ConnectTimeout 30
+            ConnectionAttempts 6
+          EOF
+          chmod 600 ~/.ssh/config
+
+          # The server's authorized_keys uses a forced command wrapper
+          # (/usr/local/bin/exion-deploy-ssh) that accepts only "<sha> <digest>".
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" "${SHA} ${DIGEST}"
+
+      - name: Verify Tailscale and public HTTP health checks
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          SITE_HOST: ${{ vars.SITE_HOST }}
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+        run: |
+          set -euo pipefail
+          PUBLIC_BASE="${PUBLIC_URL%/}"
+
+          check_url() {
+            local label="$1"
+            local url="$2"
+            shift 2
+            local code="000"
+            for attempt in $(seq 1 18); do
+              code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$@" "$url" || echo "000")
+              if [ "$code" = "200" ]; then
+                echo "OK ${label}: HTTP 200 (${url})"
+                return 0
+              fi
+              echo "Attempt ${attempt}/18 ${label}: HTTP ${code} (${url}), retrying in 5s..."
+              sleep 5
+            done
+            echo "::error::Health check failed for ${label}: ${url} (last HTTP ${code})"
+            return 1
+          }
+
+          # 1. Direct over Tailscale to the app port with the site Host header.
+          check_url "tailscale ping"  "http://${DEPLOY_HOST}:8085/api/method/ping" -H "Host: ${SITE_HOST}"
+          check_url "tailscale kamra" "http://${DEPLOY_HOST}:8085/kamra"           -H "Host: ${SITE_HOST}"
+
+          # 2. Through the public HTTPS URL (e.g. Cloudflare Tunnel / VPS proxy).
+          check_url "public ping"     "${PUBLIC_BASE}/api/method/ping"
+          check_url "public kamra"    "${PUBLIC_BASE}/kamra"

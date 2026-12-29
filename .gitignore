@@ -24,6 +24,7 @@ kamra/public/node_modules/
 
 # Internal operator plans — keep local only, never publish
 PLAN.md
+plan/
 docs/adr-str.md
 docs-site/node_modules/
 docs-site/.vitepress/dist/
