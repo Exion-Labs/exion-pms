@@ -12,6 +12,7 @@ import ConnectedAppIcon from "../components/ConnectedAppIcon"
 import UnlockButton from "../components/UnlockButton"
 import { useAuth } from "../lib/auth"
 import { useT, t as translate } from "../lib/i18n"
+import { getSiteInfo } from "../lib/siteInfo"
 
 interface Asked {
   title: string
@@ -180,6 +181,7 @@ export default function Marketplace() {
   const [query, setQuery] = useState("")
   const [asking, setAsking] = useState<string | null>(null)
   const [sending, setSending] = useState(true)
+  const [upstreamBlocked, setUpstreamBlocked] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [address, setAddress] = useState<{ url: string; n: number }>()
   const navigate = useNavigate()
@@ -197,9 +199,15 @@ export default function Marketplace() {
   }, [property])
   useEffect(load, [load])
   useEffect(() => {
-    call<{ sending: boolean }>("kamra.marketplace.request_sending")
-      .then((r) => setSending(r.sending))
-      .catch(() => undefined)
+    getSiteInfo().then((info) => {
+      const blocked = !!info.upstream_blocked
+      setUpstreamBlocked(blocked)
+      if (!blocked) {
+        call<{ sending: boolean }>("kamra.marketplace.request_sending")
+          .then((r) => setSending(r.sending))
+          .catch(() => undefined)
+      }
+    })
   }, [])
 
   const shown = useMemo(() => {
@@ -276,10 +284,12 @@ export default function Marketplace() {
             className={inputCls + " pl-9"}
           />
         </label>
-        <span className="flex items-center gap-2 text-xs text-zinc-500">
-          <Switch on={sending} onToggle={() => void toggleSending()} label="Send integration requests to the Kamra team" />
-          {t("Send integration requests to the Kamra team")}
-        </span>
+        {!upstreamBlocked && (
+          <span className="flex items-center gap-2 text-xs text-zinc-500">
+            <Switch on={sending} onToggle={() => void toggleSending()} label="Send integration requests to the Kamra team" />
+            {t("Send integration requests to the Kamra team")}
+          </span>
+        )}
       </div>
 
       {notice && (
@@ -291,13 +301,15 @@ export default function Marketplace() {
       {query.trim() && !shown.length && (
         <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-6 text-center text-sm text-zinc-500">
           <p>{t("Nothing in the Marketplace matches \"{q}\".", { q: query.trim() })}</p>
-          <Button className="mt-3" onClick={() => setAsking(query.trim())}>
-            {t("Request this integration")}
-          </Button>
+          {!upstreamBlocked && (
+            <Button className="mt-3" onClick={() => setAsking(query.trim())}>
+              {t("Request this integration")}
+            </Button>
+          )}
         </div>
       )}
 
-      {asking !== null && (
+      {!upstreamBlocked && asking !== null && (
         <RequestSheet title={asking} sending={sending} onClose={() => setAsking(null)} onSent={sent} />
       )}
 
@@ -344,7 +356,7 @@ export default function Marketplace() {
                   )}
                   <p className="mt-1 flex-1 text-sm text-zinc-500">{c.blurb && translate(c.blurb)}</p>
 
-                  {c.request && (
+                  {!upstreamBlocked && c.request && (
                     <p className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                       {c.request.status && (
                         <span className="rounded-full bg-violet-50 px-2 py-0.5 font-medium text-violet-700">
@@ -364,7 +376,7 @@ export default function Marketplace() {
                   )}
 
                   {/* actions */}
-                  {requestable(c) && (
+                  {!upstreamBlocked && requestable(c) && (
                     c.request?.mine ? (
                       <p className="mt-3 text-sm text-violet-700">{t("You asked for this.")}</p>
                     ) : c.request ? (
@@ -408,7 +420,7 @@ export default function Marketplace() {
                       ))}
                     </div>
                   )}
-                  {(c.kind === "custom" || c.kind === "enterprise") && (
+                  {!upstreamBlocked && (c.kind === "custom" || c.kind === "enterprise") && (
                     enquired.has(c.name) ? (
                       <p className="mt-3 text-sm text-violet-700">
                         {t("Thanks - our team will reach out about {name}.", { name: c.name })}
@@ -432,7 +444,7 @@ export default function Marketplace() {
                       </Button>
                     )
                   )}
-                  {c.kind === "enterprise" && c.action === "pair" && isIT && (
+                  {!upstreamBlocked && c.kind === "enterprise" && c.action === "pair" && isIT && (
                     <Button
                       variant="ghost"
                       className="mt-2"

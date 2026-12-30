@@ -258,6 +258,9 @@ def bundled_catalog() -> list[dict]:
 def catalog() -> list[dict]:
 	"""Marketplace's app catalog, cached for 6 hours: the signed catalog,
 	plus bundled apps it doesn't list yet."""
+	from kamra.upstream import upstream_blocked
+	if upstream_blocked():
+		return []
 	apps = frappe.cache().get_value(CATALOG_CACHE)
 	if apps is None:
 		apps = _read_catalog()

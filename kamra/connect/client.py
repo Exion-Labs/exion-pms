@@ -58,6 +58,9 @@ def _error_message(resp) -> str:
 def call(name: str, s=None, *, key: str | None = None, json_body: dict | None = None,
          params: dict | None = None, data: bytes | None = None):
 	"""One hub method. Raises with the hub's own message on failure."""
+	from kamra.upstream import upstream_blocked
+	if upstream_blocked():
+		frappe.throw("Kamra Connect is not available on this site.")
 	s = s or _settings()
 	if key is None:
 		key = _key(s) if s.linked else ""

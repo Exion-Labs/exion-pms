@@ -607,6 +607,9 @@ def verify_released() -> bool:
 	"""Kamra Verify isn't released yet: its hub service isn't live. Until it
 	is, every Verify button, the Settings page and the endpoints stay off
 	unless a site opts in with `kamra_verify_enabled: 1` in site config."""
+	from kamra.upstream import upstream_blocked
+	if upstream_blocked():
+		return False
 	return bool(frappe.conf.get("kamra_verify_enabled"))
 
 

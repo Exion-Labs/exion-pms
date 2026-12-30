@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { cn } from "../lib/utils"
 import { cur, loadLocale } from "../lib/money"
 import { useT, t as translate } from "../lib/i18n"
+import { getSiteInfo } from "../lib/siteInfo"
 import GoLiveImport from "./GoLiveImport"
 import { UsageSetupCard } from "./settings/UsageReportingPage"
 
@@ -93,6 +94,10 @@ export default function Setup() {
     "front-desk", "housekeeping", "operations", "revenue", "finance", "booking-engine", "admin",
   ])
   const [wantsChannel, setWantsChannel] = useState(false)
+  const [upstreamBlocked, setUpstreamBlocked] = useState(false)
+  useEffect(() => {
+    getSiteInfo().then((info) => setUpstreamBlocked(!!info.upstream_blocked))
+  }, [])
   const [outlets, setOutlets] = useState<{ name: string; type: string }[]>([{ name: "Restaurant", type: "Restaurant" }])
   const [stations, setStations] = useState<string[]>(["Kitchen"])
   const [tills, setTills] = useState<{ name: string; kind: string; outlet: string }[]>([
@@ -1126,30 +1131,34 @@ export default function Setup() {
               <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                 <span className="font-semibold">{createdProperty}</span> {t("is live. Bring your bookings, companies and opening balances over from Kamra's CSV templates, then reconcile before you switch - or let the AI migration assistant do the mapping via MCP.")}
               </div>
-              <div className="rounded-lg border border-brand-200 bg-brand-50/60 px-4 py-3 text-sm text-zinc-800">
-                <p className="font-semibold text-brand-800">
-                  {t("Optional: guest concierge on WhatsApp")}
-                </p>
-                <p className="mt-1 text-zinc-600">
-                  {t(
-                    "After the desk is live, Kamra Enterprise can answer guests on your WhatsApp number with an AI concierge that uses Kamra's tools. The PMS stays free.",
-                  )}
-                </p>
-                <a
-                  href="/kamra/marketplace"
-                  className="mt-2 inline-block text-sm font-medium text-brand-700 hover:underline"
-                >
-                  {t("Open Marketplace → Kamra Enterprise")}
-                </a>
-              </div>
-              <UsageSetupCard
-                prefill={{
-                  property_name: prop.property_name,
-                  city: prop.city,
-                  country: prop.country,
-                  room_count: roomTypes.reduce((n, r) => n + r.numbers.split(",").filter((x) => x.trim()).length, 0),
-                }}
-              />
+              {!upstreamBlocked && (
+                <>
+                  <div className="rounded-lg border border-brand-200 bg-brand-50/60 px-4 py-3 text-sm text-zinc-800">
+                    <p className="font-semibold text-brand-800">
+                      {t("Optional: guest concierge on WhatsApp")}
+                    </p>
+                    <p className="mt-1 text-zinc-600">
+                      {t(
+                        "After the desk is live, Kamra Enterprise can answer guests on your WhatsApp number with an AI concierge that uses Kamra's tools. The PMS stays free.",
+                      )}
+                    </p>
+                    <a
+                      href="/kamra/marketplace"
+                      className="mt-2 inline-block text-sm font-medium text-brand-700 hover:underline"
+                    >
+                      {t("Open Marketplace → Kamra Enterprise")}
+                    </a>
+                  </div>
+                  <UsageSetupCard
+                    prefill={{
+                      property_name: prop.property_name,
+                      city: prop.city,
+                      country: prop.country,
+                      room_count: roomTypes.reduce((n, r) => n + r.numbers.split(",").filter((x) => x.trim()).length, 0),
+                    }}
+                  />
+                </>
+              )}
               <GoLiveImport property={createdProperty} embedded />
             </div>
           )}

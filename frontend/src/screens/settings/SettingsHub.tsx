@@ -57,6 +57,7 @@ import UnlockButton from "../../components/UnlockButton"
 import { CopySettingsSheet } from "./CopySettingsSheet"
 import { EmailInboxPage } from "./EmailInboxPage"
 import { LanguagesPage } from "./LanguagesPage"
+import { getSiteInfo } from "../../lib/siteInfo"
 import { McpAccessPage } from "./McpAccessPage"
 import { ModulePage, Switch, type OptionSources } from "./ModulePage"
 import { UsageReportingPage } from "./UsageReportingPage"
@@ -170,6 +171,10 @@ export default function SettingsHub() {
   const [schema, setSchema] = useState<SettingsSchema | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [countries, setCountries] = useState<string[]>([])
+  const [upstreamBlocked, setUpstreamBlocked] = useState(false)
+  useEffect(() => {
+    getSiteInfo().then((info) => setUpstreamBlocked(!!info.upstream_blocked))
+  }, [])
   const [dirty, setDirty] = useState(false)
   const [q, setQ] = useState("")
   const [searchOpen, setSearchOpen] = useState(false)
@@ -221,11 +226,12 @@ export default function SettingsHub() {
       if (p.group === "personal") return true
       if (!schema.is_admin) return false
       if (p.id === "zatca") return country === "Saudi Arabia"
-      if (p.id === "verify") return verifyOn
+      if (p.id === "verify") return !upstreamBlocked && verifyOn
+      if (p.id === "usage") return !upstreamBlocked
       return true
     })
     return [...mods, ...custom]
-  }, [schema, country, verifyOn])
+  }, [schema, country, verifyOn, upstreamBlocked])
 
   const sources: OptionSources = useMemo(
     () => ({ countries, timezones: TIMEZONES }),
@@ -478,6 +484,7 @@ export default function SettingsHub() {
             schema={schema}
             property={property}
             onModulesChanged={load}
+            upstreamBlocked={upstreamBlocked}
           />
         )}
       </div>
@@ -544,12 +551,13 @@ function PageHeader({
 }
 
 function CustomPageBody({
-  id, schema, property, onModulesChanged,
+  id, schema, property, onModulesChanged, upstreamBlocked,
 }: {
   id: string
   schema: SettingsSchema
   property: string
   onModulesChanged: () => void
+  upstreamBlocked: boolean
 }) {
   switch (id) {
     case "staff":
@@ -574,9 +582,13 @@ function CustomPageBody({
     case "webhooks":
       return <WebhooksPage property={property} />
     case "usage":
-      return <UsageReportingPage />
+      return upstreamBlocked
+        ? <p className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600">{"This feature is not available on this site."}</p>
+        : <UsageReportingPage />
     case "verify":
-      return <KamraVerifyCard />
+      return upstreamBlocked
+        ? <p className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600">{"This feature is not available on this site."}</p>
+        : <KamraVerifyCard />
     case "zatca":
       return <ZatcaCard property={property} />
     case "languages":

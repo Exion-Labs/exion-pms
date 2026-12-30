@@ -64,11 +64,14 @@ def registry(property: str):
 	mcp_used = bool(frappe.db.exists("MCP OAuth Grant", {
 		"user": frappe.session.user, "revoked": 0, "last_used": ["is", "set"]}))
 
+	from kamra.upstream import upstream_blocked
+	blocked = upstream_blocked()
 	cats = [
 		{
 			"category": "Kamra apps",
-			"blurb": "The parts of your PMS. Self-hosted, every one is "
-			         "included; on Kamra Cloud, your plan decides which run.",
+			"blurb": ("The parts of your PMS. Every one is included." if blocked else
+			          "The parts of your PMS. Self-hosted, every one is "
+			          "included; on Kamra Cloud, your plan decides which run."),
 			"cards": _app_modules(),
 		},
 		{
@@ -216,15 +219,16 @@ def registry(property: str):
 				_module("China",
 				        "Alipay and WeChat Pay at the desk and POS, Yuan.",
 				        detail="Built in"),
-				_link("Your country",
+				*([_link("Your country",
 				      "Not listed yet? A country pack is one Python file. "
 				      "Follow the guide, or pick up an open country pack "
 				      "issue.",
 				      [("Country pack guide", DOCS_COUNTRY_PACK),
-				       ("Open country pack issues", COUNTRY_PACK_ISSUES)]),
+				       ("Open country pack issues", COUNTRY_PACK_ISSUES)])]
+				  if not blocked else []),
 			],
 		},
-		{
+		*([{
 			"category": "Build for Kamra",
 			"blurb": "Apps and integrations from other makers, reviewed "
 			         "before they are listed.",
@@ -236,14 +240,14 @@ def registry(property: str):
 				      [("Submit an app", DOCS_SUBMIT_APP),
 				       ("App submissions", APP_SUBMISSIONS)]),
 			],
-		},
+		}] if not blocked else []),
 		{
 			"category": "Connected apps",
 			"blurb": "Apps by other companies that connect to your Kamra. "
 			         "You approve what each one may see, then pair it.",
 			"cards": _app_cards(),
 		},
-		{
+		*([{
 			"category": "Kamra Enterprise",
 			"blurb": "A separate paid program that connects to your Kamra "
 			         "over the public API. Community stays free and "
@@ -254,9 +258,10 @@ def registry(property: str):
 				          "Agent and tools for chains. Contact us for a quote.",
 				 "status": "on_request", "action": "pair"},
 			],
-		},
+		}] if not blocked else []),
 	]
-	return _with_requests(property, [c for c in cats if c["cards"]])
+	visible = [c for c in cats if c["cards"]]
+	return visible if blocked else _with_requests(property, visible)
 
 
 # the Kamra apps, named as in Settings (kamra.settings.MODULES)
@@ -378,6 +383,9 @@ def enterprise_enquiry(property: str, item: str, note: str = "",
 	method name is kept for API compatibility. Lands in the Activity log and
 	goes to the Kamra team like an integration request - no obligation, no
 	auto-provision."""
+	from kamra.upstream import upstream_blocked
+	if upstream_blocked():
+		frappe.throw(_("Enquiries are not available on this site."))
 	from kamra.savings import log_action
 	log_action("enterprise_enquiry", "Property", property, property,
 	           rationale=f"{item} - {note or 'requested'} "
@@ -415,6 +423,9 @@ def integration_key(name: str) -> str:
 
 
 def sending_on() -> bool:
+	from kamra.upstream import upstream_blocked
+	if upstream_blocked():
+		return False
 	return frappe.db.get_default(SEND_OFF_KEY) != "1"
 
 
@@ -491,6 +502,9 @@ def request_integration(property: str, title: str, vendor: str = "", why: str = 
 	"""Ask for an integration Kamra doesn't have, or say "me too" (vote=1)
 	on one other hotels asked for. With sending off, nothing leaves the
 	site: the answer carries a prefilled GitHub issue to open instead."""
+	from kamra.upstream import upstream_blocked
+	if upstream_blocked():
+		frappe.throw(_("Integration requests are not available on this site."))
 	from kamra.savings import log_action
 
 	kind = "Vote" if frappe.utils.cint(vote) else "Request"
@@ -517,6 +531,9 @@ def request_sending() -> dict:
 def set_request_sending(enabled: int | str = 1) -> dict:
 	"""The owner's switch: off keeps requests on this site (a GitHub issue
 	link instead)."""
+	from kamra.upstream import upstream_blocked
+	if upstream_blocked():
+		frappe.throw(_("Integration requests are not available on this site."))
 	from kamra.savings import log_action
 
 	on = bool(frappe.utils.cint(enabled))

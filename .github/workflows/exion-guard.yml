@@ -1,0 +1,19 @@
+name: Exion Guard
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  guard:
+    name: Exion upstream guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check upstream services remain blocked
+        run: python3 .github/scripts/check_exion_upstream.py

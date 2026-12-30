@@ -9,6 +9,7 @@ import { call, getCurrentProperty } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { cur, moneyLocale, useLocale } from "../lib/money"
 import { useT } from "../lib/i18n"
+import { getSiteInfo } from "../lib/siteInfo"
 
 interface Night {
   date: string
@@ -40,6 +41,10 @@ export default function Forecast() {
   const [data, setData] = useState<Result | null>(null)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
+  const [upstreamBlocked, setUpstreamBlocked] = useState(false)
+  useEffect(() => {
+    getSiteInfo().then((info) => setUpstreamBlocked(!!info.upstream_blocked))
+  }, [])
 
   const load = useCallback((refresh = 0) => {
     setBusy(true); setError("")
@@ -71,7 +76,9 @@ export default function Forecast() {
 
       {data?.reason === "no_key" && (
         <p className="rounded bg-amber-50 p-3 text-sm text-amber-900">
-          {t("This is a baseline from your own history. The AI time-series forecast is also available: turn it on with Kamra Cloud, or add an OpenRouter key under")}{" "}
+          {upstreamBlocked
+            ? t("This is a baseline from your own history. To turn on the AI time-series forecast, add an OpenRouter key under")
+            : t("This is a baseline from your own history. The AI time-series forecast is also available: turn it on with Kamra Cloud, or add an OpenRouter key under")}{" "}
           <Link className="underline" to="/settings/ai">{t("Settings → AI assistant")}</Link>
           {" "}{t("with OpenRouter as the provider.")}
         </p>
