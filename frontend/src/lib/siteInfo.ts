@@ -2,6 +2,7 @@ import { call } from "./api"
 
 export type SiteInfo = {
   demo_mode: boolean
+  upstream_blocked?: boolean
   version?: string
   app?: string
   site?: string

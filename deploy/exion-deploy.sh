@@ -83,6 +83,40 @@ fi
 EXPECTED_IMAGE_ID="$(docker image inspect -f '{{.Id}}' "$IMAGE_REF")"
 echo "Verified local image ID: ${EXPECTED_IMAGE_ID}"
 
+# 3b. Verify required upstream-blocking site config before backup or container changes.
+DEPLOY_MODE="${EXION_DEPLOY_MODE:-deploy}"
+check_upstream_config() {
+  local raw
+  if ! raw="$(compose exec -T backend bench --site "$SITE_NAME" show-config --format json 2>/dev/null)"; then
+    echo "unable to read effective site config for ${SITE_NAME}"
+    return 1
+  fi
+  python3 -c '
+import json, sys
+cfg = json.loads(sys.stdin.read())
+managed = str(cfg.get("kamra_managed_updates", "")).strip()
+telemetry = str(cfg.get("kamra_telemetry", "")).strip()
+errors = []
+if managed != "1":
+    got = managed or "<unset>"
+    errors.append(f"kamra_managed_updates must be 1 (got {got})")
+if telemetry != "0":
+    got = telemetry or "<unset>"
+    errors.append(f"kamra_telemetry must be 0 (got {got})")
+if errors:
+    print("; ".join(errors))
+    sys.exit(1)
+' <<< "$raw"
+}
+
+if ! cfg_err="$(check_upstream_config)"; then
+  if [ "$DEPLOY_MODE" = "rollback" ]; then
+    echo "warning: ${cfg_err} (continuing because mode=rollback)" >&2
+  else
+    die "refusing to deploy: ${cfg_err}"
+  fi
+fi
+
 # 4. Run encrypted off-server backup before changing anything.
 [ -x "$BACKUP_CMD" ] || die "backup command not found or not executable: ${BACKUP_CMD}"
 echo "Running pre-deploy backup (${BACKUP_CMD})..."

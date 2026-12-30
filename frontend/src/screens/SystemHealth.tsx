@@ -158,7 +158,7 @@ export default function SystemHealth() {
               <CardTitle>{t("Overview")}</CardTitle>
               <StatusPill status={data.overall === "info" ? "passed" : data.overall} />
             </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-3">
+            <CardContent className={`grid gap-3 ${data.managed_updates ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
               <div className="rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
                 <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                   {t("Installed")}
@@ -170,25 +170,27 @@ export default function SystemHealth() {
                   Frappe {data.installed.frappe ?? "-"}
                 </p>
               </div>
-              <div className="rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-                  {t("Latest on GitHub")}
-                </p>
-                <p className="mt-0.5 font-mono text-sm font-semibold">
-                  {data.latest.tag ?? t("Unavailable")}
-                </p>
-                {data.latest.url && (
-                  <a
-                    href={data.latest.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
-                  >
-                    {t("Release notes")}
-                    <ExternalLink className="size-3" aria-hidden />
-                  </a>
-                )}
-              </div>
+              {!data.managed_updates && (
+                <div className="rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                    {t("Latest on GitHub")}
+                  </p>
+                  <p className="mt-0.5 font-mono text-sm font-semibold">
+                    {data.latest.tag ?? t("Unavailable")}
+                  </p>
+                  {data.latest.url && (
+                    <a
+                      href={data.latest.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
+                    >
+                      {t("Release notes")}
+                      <ExternalLink className="size-3" aria-hidden />
+                    </a>
+                  )}
+                </div>
+              )}
               <div className="rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
                 <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                   {t("Site")}

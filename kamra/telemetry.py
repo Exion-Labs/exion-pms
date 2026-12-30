@@ -45,6 +45,9 @@ def _url(kind: str) -> str:
 
 def disabled_by_config() -> bool:
 	"""Off from the environment or site config, whatever the Settings switch says."""
+	from kamra.upstream import upstream_blocked
+	if upstream_blocked():
+		return True
 	if os.environ.get("KAMRA_TELEMETRY", "").strip().lower() in OFF_VALUES:
 		return True
 	if os.environ.get("DO_NOT_TRACK", "").strip().lower() not in ("", *OFF_VALUES):
@@ -155,6 +158,8 @@ def save_registration(property_name: str, contact_email: str,
 	"""Register (or update) this property with kamrapms.com. Kept here too,
 	so Settings can show and edit it. `sent` is False when kamrapms.com
 	could not be reached; saving again retries."""
+	if disabled_by_config():
+		frappe.throw(_("Usage reporting and registration are disabled on this site."))
 	from frappe.utils import cint, validate_email_address
 	name = (property_name or "").strip()[:140]
 	email = (contact_email or "").strip()
@@ -179,6 +184,8 @@ def remove_registration() -> dict:
 	"""Withdraw the registration: ask kamrapms.com to delete it, and forget
 	it here. If the delete does not reach the server, the registration is
 	kept here (`sent` False) so the admin can try again."""
+	if disabled_by_config():
+		frappe.throw(_("Usage reporting and registration are disabled on this site."))
 	if not _send_registration("DELETE", {"install_id": install_id()}):
 		return {"registration": _registration(), "sent": False}
 	frappe.db.set_default(REG_KEY, "")

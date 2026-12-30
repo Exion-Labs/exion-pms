@@ -225,7 +225,8 @@ def _timezone_check() -> dict:
 def _managed_updates() -> bool:
 	"""The host installs updates (site config `kamra_managed_updates`): a hotel on managed
 	hosting cannot run them, so it is not asked to."""
-	return bool(cint(frappe.conf.get("kamra_managed_updates")))
+	from kamra.upstream import upstream_blocked
+	return upstream_blocked()
 
 
 def _version_check(latest: dict) -> dict:
@@ -236,7 +237,7 @@ def _version_check(latest: dict) -> dict:
 			"Version",
 			"passed",
 			f"Installed {installed}. Your host installs updates for you.",
-			link=GITHUB_RELEASES,
+			link=None,
 		)
 	tag = latest.get("tag")
 	url = latest.get("url") or GITHUB_RELEASES
@@ -285,6 +286,15 @@ def _version_check(latest: dict) -> dict:
 
 
 def _upgrade_payload() -> dict:
+	if _managed_updates():
+		return {
+			"docs": None,
+			"releases": None,
+			"docker_latest": None,
+			"docker_nightly": None,
+			"bench": "",
+			"note": "Your host installs updates for this site.",
+		}
 	return {
 		"docs": "https://kamrapms.com/docs/self-hosting/",
 		"releases": GITHUB_RELEASES,
@@ -359,6 +369,8 @@ def _nag_is_dismissed(tag: str) -> bool:
 
 def poll_github_releases():
 	"""Scheduler: refresh the GitHub latest-release cache (no UI side effects)."""
+	if _managed_updates():
+		return
 	frappe.cache.delete_value(CACHE_KEY)
 	_fetch_github_latest()
 
@@ -481,10 +493,19 @@ def list_site_backups():
 @require_perm("Property", "configure")
 def system_health(refresh: int = 0):
 	"""Admin diagnostics: version vs GitHub + site component checks."""
-	if cint(refresh):
-		frappe.cache.delete_value(CACHE_KEY)
-
-	latest = _fetch_github_latest()
+	if _managed_updates():
+		latest = {
+			"ok": False,
+			"error": "managed",
+			"tag": None,
+			"name": None,
+			"url": None,
+			"published_at": None,
+		}
+	else:
+		if cint(refresh):
+			frappe.cache.delete_value(CACHE_KEY)
+		latest = _fetch_github_latest()
 	checks = [
 		_version_check(latest),
 		_frappe_check(),

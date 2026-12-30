@@ -266,8 +266,10 @@ def site_info():
 	what a bug report and the login screen quote.
 	"""
 	from kamra import __version__
+	from kamra.upstream import upstream_blocked
 	return {
 		"demo_mode": frappe.db.get_default("kamra_demo_mode") == "1",
+		"upstream_blocked": upstream_blocked(),
 		"app": "kamra",
 		"version": __version__,
 		# `bench --site <site> set-config kamra_channel nightly` labels a

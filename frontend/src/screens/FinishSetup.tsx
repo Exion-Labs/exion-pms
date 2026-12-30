@@ -9,6 +9,7 @@ import { serverError } from "../lib/resource"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { InfoTip } from "../components/InfoTip"
 import { useT, t as translate } from "../lib/i18n"
+import { getSiteInfo } from "../lib/siteInfo"
 import { cn } from "../lib/utils"
 import { UsageSetupCard } from "./settings/UsageReportingPage"
 
@@ -33,8 +34,10 @@ export default function FinishSetup() {
   const { t } = useT()
   const [data, setData] = useState<Checklist | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const [upstreamBlocked, setUpstreamBlocked] = useState(false)
 
   useEffect(() => {
+    getSiteInfo().then((info) => setUpstreamBlocked(!!info.upstream_blocked))
     call<Checklist>("kamra.onboarding.setup_checklist", { property: getCurrentProperty() })
       .then(setData)
       .catch((e) => setErr(serverError(e)))
@@ -90,7 +93,7 @@ export default function FinishSetup() {
           </CardContent>
         </Card>
       )}
-      <UsageSetupCard prefill={{}} />
+      {!upstreamBlocked && <UsageSetupCard prefill={{}} />}
     </div>
   )
 }
