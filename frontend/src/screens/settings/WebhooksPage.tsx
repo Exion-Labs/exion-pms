@@ -458,15 +458,7 @@ valid = constant_time_equal(expected, X-Kamra-Signature)
         and abs(now - timestamp) < 300`}
           </pre>
           <p className="text-xs text-zinc-500">
-            {t("Answer 2xx within 10 seconds. Retries keep the same event id, so ignore ids you've already processed.")}{" "}
-            <a
-              href="https://kamrapms.com/docs/integrations"
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-brand-700 hover:underline"
-            >
-              {t("Integrations guide")} →
-            </a>
+            {t("Answer 2xx within 10 seconds. Retries keep the same event id, so ignore ids you've already processed.")}
           </p>
         </CardContent>
       </Card>

@@ -17,3 +17,5 @@ jobs:
           python-version: "3.11"
       - name: Check upstream services remain blocked
         run: python3 .github/scripts/check_exion_upstream.py
+      - name: Check Exion rebrand and baseline
+        run: python3 .github/scripts/check_exion_rebrand.py

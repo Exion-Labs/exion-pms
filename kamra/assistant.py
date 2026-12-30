@@ -1708,12 +1708,11 @@ What Kamra does and where to find it:
 - Roles: a System Admin (IT - users, API keys, Frappe Desk) versus a Hotel
   Admin / GM (runs the property, no IT access). Manage staff from
   Admin → Manage Users.
-- Kamra Agent (the sparkle button) can act - quote, book, check in,
+- Exion Agent (the sparkle button) can act - quote, book, check in,
   post charges, cancel, and watch the waitlist. This help assistant only
   explains how to do things yourself.
 
-Be brief and practical. Use short steps. If you're unsure, say so and point to
-the docs (github.com/Kamra-PMS/kamra-pms/tree/main/docs)."""
+Be brief and practical. Use short steps. If you're unsure, say so."""
 
 
 @frappe.whitelist(methods=["POST"])

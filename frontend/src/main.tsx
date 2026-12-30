@@ -6,6 +6,7 @@ import App from "./App"
 import { initTheme } from "./lib/theme"
 import { initLang } from "./lib/dir"
 import { asset } from "./lib/asset"
+import { BRAND_MARK } from "./exion/brand"
 import { AuthProvider } from "./lib/auth"
 import { CashierAuthProvider } from "./lib/cashierAuth"
 import { ROUTER_BASENAME } from "./lib/routing"
@@ -20,7 +21,7 @@ function setIcon(rel: string, href: string, type?: string) {
   if (type) link.type = type
   document.head.appendChild(link)
 }
-setIcon("icon", "kamra-mark.svg", "image/svg+xml")
+setIcon("icon", BRAND_MARK, "image/svg+xml")
 setIcon("icon", "favicon-32.png", "image/png")
 setIcon("apple-touch-icon", "apple-touch-180.png")
 

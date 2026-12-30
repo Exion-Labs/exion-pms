@@ -206,7 +206,7 @@ def _post_day(property: str, business_date: str) -> dict:
 	if not lines:
 		return {"status": "nothing_to_post", "business_date": date}
 	out = _post_journal(property, "Business Date", f"{property} {date}", date, lines,
-	                    f"Kamra night audit {property} {date}")
+	                    f"Exion night audit {property} {date}")
 	if out["status"] == "posted":
 		from kamra.localization import amount_text
 		from kamra.savings import log_action
@@ -293,7 +293,7 @@ def sync_vendor_bill(bill: str) -> list[dict]:
 		lines.insert(1, {"account": accounts["Purchase Tax"],
 		                 "debit": flt(doc.tax_amount, d), "credit": 0})
 	out.append(_post_journal(prop, "Supplier Bill", doc.name, doc.bill_date, lines,
-	                         f"Kamra supplier bill {doc.name} {doc.bill_number or ''}".strip(),
+	                         f"Exion supplier bill {doc.name} {doc.bill_number or ''}".strip(),
 	                         party))
 	for p in doc.payments:
 		bank_key = f"Pay:{p.mode}" if f"Pay:{p.mode}" in accounts else "Bank"
@@ -304,7 +304,7 @@ def sync_vendor_bill(bill: str) -> list[dict]:
 			prop, "Supplier Payment", p.name, p.payment_date,
 			[{"account": creditors, "debit": flt(p.amount, d), "credit": 0},
 			 {"account": accounts[bank_key], "debit": 0, "credit": flt(p.amount, d)}],
-			f"Kamra payment on {doc.name} by {p.mode} {p.reference or ''}".strip(), party))
+			f"Exion payment on {doc.name} by {p.mode} {p.reference or ''}".strip(), party))
 	return out
 
 

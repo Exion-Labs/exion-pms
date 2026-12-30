@@ -136,7 +136,7 @@ def ensure_agent_identity():
 		user = frappe.get_doc({
 			"doctype": "User",
 			"email": AGENT_EMAIL,
-			"first_name": "Kamra",
+			"first_name": "Exion",
 			"last_name": "Agent",
 			"enabled": 1,
 			"user_type": "System User",
@@ -165,7 +165,7 @@ def set_site_home_and_favicon():
 	ws = frappe.get_doc("Website Settings")
 	changed = False
 	if not ws.favicon:
-		ws.favicon = "/assets/kamra/kamra-mark.svg"
+		ws.favicon = "/assets/kamra/exion-mark.svg"
 		changed = True
 	if (ws.home_page or "").strip() in ("", "login", "me", "index"):
 		ws.home_page = "kamra"

@@ -698,7 +698,7 @@ def _lookup_get(url: str, params: dict):
 			s.mount("http://", _guarded_adapter())
 			s.mount("https://", _guarded_adapter())
 		resp = s.get(url, params=params, timeout=LOOKUP_TIMEOUT, allow_redirects=False,
-		             headers={"User-Agent": "Kamra PMS booking engine"})
+		             headers={"User-Agent": "Exion PMS booking engine"})
 		resp.raise_for_status()
 		return resp.json()
 

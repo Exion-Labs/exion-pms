@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { serverError, signInOptions, updatePassword } from "../lib/api"
 import { asset } from "../lib/asset"
+import { BRAND_MARK, BRAND_SHORT, BRAND_SUFFIX } from "../exion/brand"
 import { useAuth } from "../lib/auth"
 import { useT, t as translate } from "../lib/i18n"
 import { Button } from "../components/ui/button"
@@ -214,17 +215,17 @@ function Shell(props: { children: ReactNode }) {
       className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#f7f9fb] px-4"
       style={{ colorScheme: "light" }}
     >
-      <div className="fixed inset-x-0 top-0 h-[5px] bg-[#1C3F38]" aria-hidden />
+      <div className="fixed inset-x-0 top-0 h-[5px] bg-[#0F2744]" aria-hidden />
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-2">
-          <img src={asset("kamra-mark.svg")} alt="Kamra" className="size-16" />
+          <img src={asset(BRAND_MARK)} alt={BRAND_SHORT} className="size-16" />
           <span
-            className="text-2xl font-semibold tracking-[0.02em] text-[#1C3F38]"
+            className="text-2xl font-semibold tracking-[0.02em] text-[#0F2744]"
             style={{ fontFamily: "Montserrat, ui-sans-serif, system-ui, sans-serif" }}
           >
-            kamra
-            <span className="ml-1.5 align-middle text-[10px] font-semibold tracking-[0.4em] text-[#1E7B4F]">
-              PMS
+            {BRAND_SHORT}
+            <span className="ml-1.5 align-middle text-[10px] font-semibold tracking-[0.4em] text-[#2563EB]">
+              {BRAND_SUFFIX}
             </span>
           </span>
         </div>
