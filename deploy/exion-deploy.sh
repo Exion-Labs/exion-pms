@@ -94,6 +94,7 @@ check_upstream_config() {
   python3 -c '
 import json, sys
 cfg = json.loads(sys.stdin.read())
+cfg = next((v for v in cfg.values() if isinstance(v, dict) and "kamra_managed_updates" in v), cfg)
 managed = str(cfg.get("kamra_managed_updates", "")).strip()
 telemetry = str(cfg.get("kamra_telemetry", "")).strip()
 errors = []
