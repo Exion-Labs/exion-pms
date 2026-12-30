@@ -128,4 +128,41 @@ language = "unknown"
 assert.equal(api.t("Phone"), "Phone")
 const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8")
 assert.ok(!/(?:translate|translateUI|t)\(this\.state\.error\.message\)/.test(app), "Keep raw ErrorBoundary diagnostics intact")
-console.log("i18n checks passed: dictionaries, placeholders, duplicate calls, English/Spanish/Arabic/Portuguese/Indonesian/German/Filipino/Vietnamese/Swahili/Hindi/Tamil/Kannada/Thai/Lao and fallback behavior")
+
+// Exion brand text replacement checks
+language = "en"
+assert.equal(api.t("Kamra PMS"), "Exion PMS")
+assert.equal(api.t("Back in Kamra."), "Back in Exion.")
+assert.equal(api.t("Kamra's"), "Exion's")
+assert.equal(api.t("Kamra-Objekt"), "Exion-Objekt")
+assert.equal(api.t("a Kamra property"), "an Exion property")
+assert.equal(api.t("Kamra Cloud"), "Kamra Cloud")
+assert.equal(api.t("Kamra Verify"), "Kamra Verify")
+assert.equal(api.t("Kamra-Connect-Guthaben"), "Kamra-Connect-Guthaben")
+assert.equal(api.t("Kamra Enterprise"), "Kamra Enterprise")
+assert.equal(api.t("X-Kamra-Signature"), "X-Kamra-Signature")
+assert.equal(api.t("Kamra-PMS/kamra-pms"), "Kamra-PMS/kamra-pms")
+assert.equal(api.t("kamra-app.json"), "kamra-app.json")
+assert.equal(api.t("/kamra"), "/kamra")
+assert.equal(api.t("admin@kamra.local"), "admin@kamra.local")
+language = "es"
+assert.equal(api.t("permite a Kamra leer"), "permite a Exion leer")
+language = "ar"
+assert.equal(api.t("موقع كامرا"), "موقع Exion")
+
+// Apply the replacement across every locale file and verify no unexpected Kamra/كامرا remains
+const badBrand = /(?<![-\w/.@])Kamra(?!\w|\/|\.\w|-PMS\/|[ -](?:Cloud|Verify|Connect|Enterprise)\b)|(?<!\p{L})كامرا(?!\p{L})/gu
+const badExionService = /Exion[ -](?:Cloud|Verify|Connect|Enterprise)\b/g
+for (const [lang, dict] of Object.entries(dictionaries)) {
+  if (lang === "en") continue
+  language = lang
+  for (const [key] of Object.entries(dict)) {
+    const out = api.t(key)
+    const leftover = out.match(badBrand)
+    assert.equal(leftover, null, `${lang}: unbranded Kamra left in ${JSON.stringify(key)} -> ${JSON.stringify(out)}`)
+    const falseService = out.match(badExionService)
+    assert.equal(falseService, null, `${lang}: forbidden Exion service name in ${JSON.stringify(key)} -> ${JSON.stringify(out)}`)
+  }
+}
+
+console.log("i18n checks passed: dictionaries, placeholders, duplicate calls, brand replacement, English/Spanish/Arabic/Portuguese/Indonesian/German/Filipino/Vietnamese/Swahili/Hindi/Tamil/Kannada/Thai/Lao and fallback behavior")

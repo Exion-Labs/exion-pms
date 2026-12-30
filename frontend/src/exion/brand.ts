@@ -1,0 +1,5 @@
+export const BRAND_NAME = "Exion PMS"
+export const BRAND_SHORT = "Exion"
+export const BRAND_SUFFIX = "PMS"
+export const BRAND_UPPER = "EXION PMS"
+export const BRAND_MARK = "exion-mark.svg"

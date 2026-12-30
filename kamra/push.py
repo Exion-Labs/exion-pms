@@ -90,7 +90,7 @@ def vapid_header(endpoint: str) -> str:
 	token = jwt.encode({
 		"aud": f"{parts.scheme}://{parts.netloc}",
 		"exp": int(time.time()) + 12 * 3600,
-		"sub": site if site.startswith("https://") else "https://github.com/Kamra-PMS/kamra-pms",
+		"sub": site if site.startswith("https://") else "mailto:hello@exionlabs.dev",
 	}, _key(), algorithm="ES256")
 	return f"vapid t={token}, k={public_key()}"
 

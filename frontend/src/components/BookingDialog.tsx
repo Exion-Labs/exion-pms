@@ -730,7 +730,7 @@ export function BookingDialog(props: {
       try {
         const msgs = JSON.parse(JSON.parse(body)._server_messages ?? "[]")
         if (msgs.length)
-          return htmlToText(String(JSON.parse(msgs[0]).message))
+          return t(htmlToText(String(JSON.parse(msgs[0]).message)))
       } catch {
         /* fall through */
       }

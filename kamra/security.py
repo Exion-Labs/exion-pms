@@ -113,7 +113,7 @@ def set_two_step(enabled, roles=None, method: str = "OTP App") -> dict:
 	if enabled:
 		settings.two_factor_method = method
 		settings.otp_issuer_name = (frappe.db.get_value("Property", {}, "property_name", order_by="creation asc")
-		                            or "Kamra")[:60]
+		                            or "Exion")[:60]
 	settings.flags.ignore_mandatory = True
 	settings.save(ignore_permissions=True)
 	# Frappe switches it on for the "All" role, which is everyone who can sign
@@ -167,7 +167,7 @@ def reset_two_step(user: str) -> dict:
 		frappe.sendmail(
 			recipients=frappe.db.get_value("User", user, "email"),
 			subject="Your two-step sign-in was reset",
-			message="<p>Your authenticator app was removed from your Kamra account by "
+			message="<p>Your authenticator app was removed from your Exion account by "
 			        f"{frappe.utils.escape_html(frappe.session.user)}. The next time you sign in, "
 			        "we email you a link to set it up again.</p>"
 			        "<p>If you did not ask for this, tell your manager now.</p>")

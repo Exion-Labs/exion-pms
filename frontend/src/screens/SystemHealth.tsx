@@ -14,6 +14,7 @@ import { useT, t as translate } from "../lib/i18n"
 import { Button } from "../components/ui/button"
 import { Backups } from "../components/Backups"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
+import { BRAND_NAME } from "../exion/brand"
 
 
 type CheckStatus = "passed" | "attention" | "failed" | "info"
@@ -164,7 +165,7 @@ export default function SystemHealth() {
                   {t("Installed")}
                 </p>
                 <p className="mt-0.5 font-mono text-sm font-semibold">
-                  kamra {data.installed.kamra}
+                  {BRAND_NAME} {data.installed.kamra}
                 </p>
                 <p className="text-xs text-zinc-500">
                   Frappe {data.installed.frappe ?? "-"}

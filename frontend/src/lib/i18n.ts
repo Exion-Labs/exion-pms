@@ -13,13 +13,24 @@ function interpolate(template: string, vars?: Vars): string {
   )
 }
 
+// Excluded: service names that Exion does not operate, header names, paths, and addresses.
+const KAMRA = /(?<![-\w/.@])Kamra(?!\w|\/|\.\w|-PMS\/|[ -](?:Cloud|Verify|Connect|Enterprise)\b)/g
+const A_KAMRA = /\b([Aa]) (?=Kamra(?!\w|\/|\.\w|-PMS\/|[ -](?:Cloud|Verify|Connect|Enterprise)\b))/g
+const KAMRA_AR = /(?<!\p{L})كامرا(?!\p{L})/gu
+
+function applyBrandText(text: string, language: string): string {
+  const source = language === "en" ? text.replace(A_KAMRA, "$1n ") : text
+  return source.replace(KAMRA, "Exion").replace(KAMRA_AR, "Exion")
+}
+
 /** Exact dictionary lookup only; never infer a translation from runtime text.
  * A key may name its sense, "Open" vs "Open" (the button), when one
  * English word needs two translations; without a translation the sense
  * prefix is dropped. */
 function translated(source: string, language: string): string {
   const dictionary = dictionaryFor(language)
-  return Object.hasOwn(dictionary, source) ? dictionary[source] : source.replace(/^[a-z]+\|/, "")
+  const raw = Object.hasOwn(dictionary, source) ? dictionary[source] : source.replace(/^[a-z]+\|/, "")
+  return applyBrandText(raw, language)
 }
 
 /** Translate UI text; non-string React content and missing labels pass through. */

@@ -1,24 +1,23 @@
 app_name = "kamra"
-app_title = "Kamra"
-app_publisher = "HeyKoala"
+app_title = "Exion PMS"
+app_publisher = "Exion Labs"
 app_description = (
-	"Open-source, AI-native hotel PMS — front desk, direct booking, "
-	"housekeeping, folios and GST billing, with an MCP tool layer so AI "
-	"agents can run the property."
+	"Hotel property management system — front desk, direct booking, "
+	"housekeeping, folios and billing, with an MCP tool layer."
 )
-app_email = "hello@kamrapms.com"
+app_email = "hello@exionlabs.dev"
 app_license = "apache-2.0"
 
 # Branding shown in the Desk navbar, app switcher and marketplace listing.
-app_logo_url = "/assets/kamra/kamra-mark.svg"
+app_logo_url = "/assets/kamra/exion-mark.svg"
 app_icon = "octicon octicon-home"
-app_color = "#1E7B4F"
+app_color = "#2563EB"
 
 # Browser-tab icon and Desk loading splash for every site, so new installs
 # don't show Frappe's defaults (Website Settings can still override).
 website_context = {
-	"favicon": "/assets/kamra/kamra-mark.svg",
-	"splash_image": "/assets/kamra/kamra-mark.svg",
+	"favicon": "/assets/kamra/exion-mark.svg",
+	"splash_image": "/assets/kamra/exion-mark.svg",
 }
 
 # The product UI is the React SPA at /kamra; surface it in the Apps launcher
@@ -26,8 +25,8 @@ website_context = {
 add_to_apps_screen = [
 	{
 		"name": "kamra",
-		"logo": "/assets/kamra/kamra-mark.svg",
-		"title": "Kamra",
+		"logo": "/assets/kamra/exion-mark.svg",
+		"title": "Exion PMS",
 		"route": "/kamra",
 	}
 ]

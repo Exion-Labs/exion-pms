@@ -51,6 +51,7 @@ import { loadLocale } from "./lib/money"
 import { cn } from "./lib/utils"
 import { useKiosk } from "./lib/kiosk"
 import { getSiteInfo, versionLabel } from "./lib/siteInfo"
+import { BRAND_MARK, BRAND_NAME, BRAND_SHORT, BRAND_SUFFIX, BRAND_UPPER } from "./exion/brand"
 import AlertSettings from "./components/AlertSettings"
 import NotificationHost from "./components/NotificationHost"
 import PhoneEmergencyAlert from "./components/PhoneEmergencyAlert"
@@ -433,7 +434,7 @@ export default function AppShell() {
     getSiteInfo().then((info) => {
       setBuild(versionLabel(info))
       setBrand({ name: info.brand_name ?? null, logo: info.brand_logo ?? null })
-      document.title = info.brand_name ? `${info.brand_name} · Kamra PMS` : "Kamra PMS"
+      document.title = info.brand_name ? `${info.brand_name} · ${BRAND_NAME}` : BRAND_NAME
     })
   }, [])
 
@@ -642,17 +643,17 @@ export default function AppShell() {
       aria-label={t("Home")}
       className="flex items-center gap-2 rounded-lg px-1 outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
     >
-      <img src={brand.logo || asset("kamra-mark.svg")} alt="" className="size-7 object-contain" aria-hidden />
+      <img src={brand.logo || asset(BRAND_MARK)} alt="" className="size-7 object-contain" aria-hidden />
       {brand.name ? (
         <span className="min-w-0 leading-tight">
           <span className="block truncate text-sm font-semibold text-zinc-900">{brand.name}</span>
-          <span className="block text-[10px] font-semibold tracking-[0.2em] text-brand-600">KAMRA PMS</span>
+          <span className="block text-[10px] font-semibold tracking-[0.2em] text-brand-600">{BRAND_UPPER}</span>
         </span>
       ) : (
         <span className="text-lg font-semibold tracking-tight text-zinc-900">
-          kamra
+          {BRAND_SHORT}
           <span className="ml-1 align-middle text-[10px] font-semibold tracking-[0.2em] text-brand-600">
-            PMS
+            {BRAND_SUFFIX}
           </span>
         </span>
       )}
@@ -685,7 +686,7 @@ export default function AppShell() {
           className="px-2.5 pt-2 text-[11px] text-zinc-400"
           title={t("The Kamra version this site is running")}
         >
-          Kamra v{build}
+          {BRAND_NAME} v{build}
         </p>
       ) : null}
     </>
@@ -700,13 +701,6 @@ export default function AppShell() {
       {demoMode && !kiosk && (
         <div className="bg-amber-500 px-4 py-1.5 text-center text-xs font-medium text-amber-950">
           {t("Shared playground, not your hotel. Data is wiped every night.")}
-          {" "}
-          <a
-            href="https://kamrapms.com"
-            className="underline underline-offset-2 hover:text-black"
-          >
-            {t("Get your own Kamra →")}
-          </a>
         </div>
       )}
       {!kiosk && !demoMode && <UpdateNag />}

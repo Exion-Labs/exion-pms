@@ -560,7 +560,7 @@ def _ics(doc, start, minutes: int = 60) -> bytes:
 	end = add_to_date(begin, minutes=minutes)
 	hotel = frappe.db.get_value("Property", doc.property, "property_name") or doc.property
 	lines = [
-		"BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kamra PMS//Banquet//EN",
+		"BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Exion PMS//Banquet//EN",
 		"METHOD:PUBLISH", "BEGIN:VEVENT",
 		f"UID:tasting-{doc.name}@kamra",
 		f"DTSTAMP:{now_datetime().strftime(fmt)}",

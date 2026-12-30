@@ -178,8 +178,8 @@ def _model(key: str, model: str, rooms, currency, history, horizon, booked) -> d
 		headers={
 			"Authorization": f"Bearer {key}",
 			"Content-Type": "application/json",
-			"HTTP-Referer": "https://kamrapms.com",
-			"X-Title": "Kamra PMS forecast",
+			"HTTP-Referer": "https://exionlabs.dev",
+			"X-Title": "Exion PMS forecast",
 		},
 		json={
 			"model": model,

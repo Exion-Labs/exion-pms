@@ -71,16 +71,7 @@ export function InfoTip({
           className="absolute start-0 top-6 z-30 w-72 rounded-lg border border-zinc-200 bg-white p-3 text-start text-xs font-normal normal-case leading-relaxed tracking-normal text-zinc-600 shadow-lg"
         >
           {children}
-          {doc && (
-            <a
-              href={docsUrl(doc)}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-2 block font-medium text-brand-700 hover:underline"
-            >
-              {t("Read the guide")} →
-            </a>
-          )}
+          {doc && null}
         </span>
       )}
     </span>

@@ -181,14 +181,6 @@ export default function Developers() {
   -d '{"property": "${property}"}'`}
             </pre>
           </div>
-          <p className="text-xs text-zinc-400">{translate("Full reference:")}{" "}
-            <a
-              href="https://github.com/Kamra-PMS/kamra-pms/blob/main/docs/ai-and-api.md"
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-brand-700 hover:underline"
-            >{translate("docs/ai-and-api.md →")}</a>
-          </p>
         </CardContent>
       </Card>
 
@@ -237,13 +229,7 @@ export default function Developers() {
           </p>
           <p>{translate("A POS service user (role ")}<code className="text-xs">POS Integrator</code>{translate(", limited to this property) calls")}{" "}
             <code className="text-xs">kamra.pos_interface.pos_room_lookup</code>{translate(" and")}{" "}
-            <code className="text-xs">pos_post_room_charge</code>{translate(" with its API key.")}{" "}
-            <a
-              href="https://kamrapms.com/docs/integrations"
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-brand-700 hover:underline"
-            >{translate("Integrations guide →")}</a>
+            <code className="text-xs">pos_post_room_charge</code>{translate(" with its API key.")}
           </p>
         </CardContent>
       </Card>

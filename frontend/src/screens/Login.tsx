@@ -6,6 +6,7 @@ import {
   type CodeStep, type SignInOptions,
 } from "../lib/api"
 import { asset } from "../lib/asset"
+import { BRAND_MARK, BRAND_NAME, BRAND_SHORT, BRAND_SUFFIX } from "../exion/brand"
 import { Button } from "../components/ui/button"
 import { getSiteInfo, versionLabel } from "../lib/siteInfo"
 import { getLang, setLang, type Lang } from "../lib/dir"
@@ -15,7 +16,7 @@ import { useOfferedLanguages, useT, t as translate } from "../lib/i18n"
 const inputCls =
   "w-full rounded border border-[#E2E8F0] bg-[#ffffff] px-3 py-2 text-sm " +
   "text-[#191c1e] placeholder:text-[#6f7a71] " +
-  "focus:outline-2 focus:outline-offset-1 focus:outline-[#1E7B4F]"
+  "focus:outline-2 focus:outline-offset-1 focus:outline-[#2563EB]"
 
 const DEMO_ACCOUNTS = [
   { label: "System Admin", usr: "admin@kamra.local", pwd: "KamraAdmin1!" },
@@ -137,7 +138,7 @@ export default function Login(props: {
       className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#f7f9fb] px-4"
       style={{ colorScheme: "light" }}
     >
-      <div className="fixed inset-x-0 top-0 h-[5px] bg-[#1C3F38]" aria-hidden />
+      <div className="fixed inset-x-0 top-0 h-[5px] bg-[#0F2744]" aria-hidden />
       <div className="w-full max-w-sm">
         {sessionEnded && mode === "sign-in" && (
           <p className="mb-4 rounded border border-[#fde68a] bg-[#fffbeb] px-4 py-2.5 text-center text-sm text-[#92400e]">
@@ -145,14 +146,14 @@ export default function Login(props: {
           </p>
         )}
         <div className="mb-6 flex flex-col items-center gap-2">
-          <img src={asset("kamra-mark.svg")} alt="Kamra" className="size-16" />
+          <img src={asset(BRAND_MARK)} alt={BRAND_SHORT} className="size-16" />
           <span
-            className="text-2xl font-semibold tracking-[0.02em] text-[#1C3F38]"
+            className="text-2xl font-semibold tracking-[0.02em] text-[#0F2744]"
             style={{ fontFamily: "Montserrat, ui-sans-serif, system-ui, sans-serif" }}
           >
-            kamra
-            <span className="ml-1.5 align-middle text-[10px] font-semibold tracking-[0.4em] text-[#1E7B4F]">
-              PMS
+            {BRAND_SHORT}
+            <span className="ml-1.5 align-middle text-[10px] font-semibold tracking-[0.4em] text-[#2563EB]">
+              {BRAND_SUFFIX}
             </span>
           </span>
           <label className="mt-1 flex items-center gap-2 text-xs text-[#6f7a71]">
@@ -184,7 +185,7 @@ export default function Login(props: {
             submitCode()
           }}
         >
-          <h1 className="text-base font-semibold text-[#1C3F38]">{t("Enter the 6-digit code")}</h1>
+          <h1 className="text-base font-semibold text-[#0F2744]">{t("Enter the 6-digit code")}</h1>
           <p className="text-sm text-[#6f7a71]">
             {signIn?.code_by_email
               ? step?.mailFailed
@@ -219,7 +220,7 @@ export default function Login(props: {
           )}
 
           <Button
-            className="w-full justify-center rounded bg-[#1E7B4F] py-2 text-white hover:bg-[#00613a] focus-visible:outline-[#1E7B4F]"
+            className="w-full justify-center rounded bg-[#2563EB] py-2 text-white hover:bg-[#1D4ED8] focus-visible:outline-[#2563EB]"
             disabled={busy || code.length !== 6}
             type="submit"
           >
@@ -232,7 +233,7 @@ export default function Login(props: {
           </p>
           <button
             type="button"
-            className="w-full text-center text-sm text-[#6f7a71] hover:text-[#1E7B4F]"
+            className="w-full text-center text-sm text-[#6f7a71] hover:text-[#2563EB]"
             onClick={() => {
               startAgain()
               setError(null)
@@ -248,7 +249,7 @@ export default function Login(props: {
             <a
               key={p.name}
               href={ssoStartUrl(p.name, returnTo)}
-              className="flex w-full items-center justify-center gap-2 rounded border border-[#bec9bf] bg-white px-3 py-2 text-sm font-medium text-[#1C3F38] hover:border-[#1E7B4F] hover:text-[#00613a] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1E7B4F]"
+              className="flex w-full items-center justify-center gap-2 rounded border border-[#bec9bf] bg-white px-3 py-2 text-sm font-medium text-[#0F2744] hover:border-[#2563EB] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]"
             >
               {p.icon ? (
                 <img src={p.icon} alt="" className="size-4 shrink-0" />
@@ -273,7 +274,7 @@ export default function Login(props: {
           {!signIn.password_login && signIn.other_ways && (
             <a
               href={`/login?${new URLSearchParams({ "redirect-to": returnTo })}`}
-              className="block text-center text-sm font-medium text-[#1E7B4F] hover:underline"
+              className="block text-center text-sm font-medium text-[#2563EB] hover:underline"
             >
               {t("Other ways to sign in")}
             </a>
@@ -312,7 +313,7 @@ export default function Login(props: {
                 <span>{t("Password")}</span>
                 <button
                   type="button"
-                  className="font-medium text-[#1E7B4F] hover:underline"
+                  className="font-medium text-[#2563EB] hover:underline"
                   onClick={() => {
                     setMode("forgot")
                     setError(null)
@@ -338,7 +339,7 @@ export default function Login(props: {
             )}
 
             <Button
-              className="w-full justify-center rounded bg-[#1E7B4F] py-2 text-white hover:bg-[#00613a] focus-visible:outline-[#1E7B4F]"
+              className="w-full justify-center rounded bg-[#2563EB] py-2 text-white hover:bg-[#1D4ED8] focus-visible:outline-[#2563EB]"
               disabled={busy || !usr || !pwd}
               type="submit"
             >
@@ -356,7 +357,7 @@ export default function Login(props: {
             sendReset()
           }}
         >
-          <h1 className="text-base font-semibold text-[#1C3F38]">{t("Reset password")}</h1>
+          <h1 className="text-base font-semibold text-[#0F2744]">{t("Reset password")}</h1>
           <p className="text-sm text-[#6f7a71]">
             {t("Enter the email or username for your Kamra account. If it is registered, we will send a reset link.")}
           </p>
@@ -390,7 +391,7 @@ export default function Login(props: {
           )}
 
           <Button
-            className="w-full justify-center rounded bg-[#1E7B4F] py-2 text-white hover:bg-[#00613a]"
+            className="w-full justify-center rounded bg-[#2563EB] py-2 text-white hover:bg-[#1D4ED8]"
             disabled={busy || !usr.trim() || resetSent}
             type="submit"
           >
@@ -398,7 +399,7 @@ export default function Login(props: {
           </Button>
           <button
             type="button"
-            className="w-full text-center text-sm text-[#6f7a71] hover:text-[#1E7B4F]"
+            className="w-full text-center text-sm text-[#6f7a71] hover:text-[#2563EB]"
             onClick={() => {
               setMode("sign-in")
               setError(null)
@@ -424,7 +425,7 @@ export default function Login(props: {
                 key={a.usr}
                 disabled={busy}
                 onClick={() => submit(a.usr, a.pwd)}
-                className="rounded border border-[#E2E8F0] bg-[#ffffff] px-2 py-1.5 text-xs font-medium text-[#3f4941] hover:border-[#1E7B4F] hover:text-[#00613a]"
+                className="rounded border border-[#E2E8F0] bg-[#ffffff] px-2 py-1.5 text-xs font-medium text-[#3f4941] hover:border-[#2563EB] hover:text-[#1D4ED8]"
               >
                 {t(a.label)}
               </button>
@@ -434,7 +435,7 @@ export default function Login(props: {
         )}
         {version && (
           <p className="mt-6 text-center text-[11px] text-[#6f7a71]">
-            Kamra PMS v{version}
+            {BRAND_NAME} v{version}
           </p>
         )}
       </div>

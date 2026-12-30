@@ -107,7 +107,7 @@ def kind(summary: str | None) -> str:
 def render(name: str, ranges: list[tuple]) -> str:
 	"""A VCALENDAR with one all-day event per closed range [start, end)."""
 	stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-	out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kamra PMS//iCal//EN",
+	out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Exion PMS//iCal//EN",
 	       "CALSCALE:GREGORIAN", "METHOD:PUBLISH"]
 	for start, end in ranges:
 		s, e = getdate(start).strftime("%Y%m%d"), getdate(end).strftime("%Y%m%d")
@@ -177,7 +177,7 @@ def fetch(url: str) -> str:
 			adapter = _guarded_adapter()
 			s.mount("http://", adapter)
 			s.mount("https://", adapter)
-		r = s.get(url, timeout=20, stream=True, headers={"User-Agent": "Kamra-iCal/1.0"})
+		r = s.get(url, timeout=20, stream=True, headers={"User-Agent": "Exion-iCal/1.0"})
 		r.raise_for_status()
 		body = b""
 		for chunk in r.iter_content(65536):
